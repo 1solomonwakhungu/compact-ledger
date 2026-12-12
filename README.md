@@ -6,35 +6,56 @@
 
 # compact-ledger
 
-**Deterministic `PreCompact` + `SessionStart` memory injector for AI coding agents.**
+**Deterministic, zero-LLM agent memory (`PreCompact` + `SessionStart` hooks) to preserve rules across `/compact` and prevent compaction drift in AI coding agents.**
 
-Website: [compact-ledger.harlo.dev](https://compact-ledger.harlo.dev)
+Website: [compact-ledger.harlo.dev](https://compact-ledger.harlo.dev) · Comparison Guide: [compact-ledger.harlo.dev/compare](https://compact-ledger.harlo.dev/compare) · PyPI: [pypi.org/project/compact-ledger](https://pypi.org/project/compact-ledger/) · Ecosystem: [harlo.dev](https://harlo.dev)
 
 Long coding sessions hit context compaction right when precision matters most. Lossy summaries routinely drop or blur verbatim user rules, forget mid-session corrections (*"actually use July 31, not June 30"*), and erase the exact assertion values observed across failed test runs — causing the post-compaction agent to break constraints or repeat dead-end edits.
 
-`compact-ledger` parses the session transcript right before compaction and re-injects a short, strictly budgeted ledger on resume:
+`compact-ledger` is a **$0 / Free / Open Source (MIT)** Claude Code `PreCompact` hook and CLI tool (with full Codex CLI & generic JSONL transcript parsing) that runs right before compaction and re-injects a short, strictly budgeted ledger on resume:
 
 1. **Manual pins & superseding corrections (Tier 1)**: verbatim user overrides linked to what they superseded, so the agent sees both the active rule and the stale one.
 2. **Active verbatim user constraints (Tier 2)**: positive and negative (`[DO NOT]`) directives, one pin per rule even when they arrive in one long brief, with chatter and harness-written messages filtered out.
-3. **Structured attempt & edit-thrash ledger (Tier 3)**: ordered failure trajectories across `pytest`, `vitest`, `jest`, `go test`, and generic commands (`PROGRESSING`, `OSCILLATING`, `STALLED`, `RESOLVED`) plus `[THRASH/REVERT]` warnings when edits loop or revert.
+3. **Structured attempt & edit-thrash detection ledger (Tier 3)**: ordered failure trajectories across `pytest`, `vitest`, `jest`, `go test`, and generic commands (`PROGRESSING`, `OSCILLATING`, `STALLED`, `RESOLVED`) plus `[THRASH/REVERT]` warnings when edits loop or revert.
 4. **Modified files summary (Tier 4)**: deduplicated list of files touched in the session.
 
-- **Zero LLM calls** — deterministic, local, reproducible output.
-- **Zero third-party runtime dependencies** — Python `>=3.11` standard library only.
-- **Linear-time & lightweight** — O(N) scanning with atomic JSON storage (parses a 162 KB transcript in ~12 ms in-process; ~51–55 ms cold CLI including Python startup; runs all 24 seeded eval cases in ~50 ms).
-- **Fail-open hooks** — hook commands exit `0` without polluting stdout on malformed input, bad flags, broken pipes, or unexpected errors (unless `--strict` is passed) so a hook issue never disrupts a live agent session.
+### At a Glance (Updated 2026 · v0.1.1)
+
+- **Pricing & License:** `$0 / Free / Open Source` (MIT License, no telemetry, no paid tiers)
+- **Inference Cost:** `Zero LLM calls` — deterministic, local, reproducible output
+- **Privacy & Storage:** `Local-only / No cloud / No API key` — atomic, file-locked JSON under `.compact-ledger/` (auto-gitignored)
+- **Hooks & Agents:** Native `PreCompact & SessionStart hooks` for **Claude Code**; full rollout parser (`snapshot` / `inject` / `pin`) for **Codex CLI** and generic JSONL
+- **Context Budget:** `Strict character budget` (`len(output) <= --max-chars`, default `6,000` chars; 162 KB transcript compresses to `1,098` chars / ~274 tokens)
+- **Runtime & Performance:** Python `>=3.11` standard library only (**0 third-party runtime dependencies**); O(N) linear scan (`11.68 ms` in-process on 162 KB transcript, `0.01 ms` render, `~51–55 ms` cold CLI including Python startup)
+- **Fail-Open Safety:** Hook commands exit `0` without polluting stdout on malformed input, bad flags, broken pipes, or unexpected errors (unless `--strict` is passed)
+- **Verification:** `346/346` tests and `24/24` seeded multi-turn eval cases passing in `~50 ms` (`uvx compact-ledger eval`)
 
 ---
 
-## Quick start
+## Quick start (60 seconds)
 
-### Agent Skill ([skills.sh](https://skills.sh))
-
-Install into Claude Code, Codex, Cursor, Antigravity, OpenCode, and other skill-compatible agents:
+### Zero-install via `uvx` (fastest way to try)
 
 ```bash
-npx skills add 1solomonwakhungu/compact-ledger
+# Run the 24-case deterministic eval suite with zero permanent install (~50 ms):
+uvx compact-ledger eval
+
+# Or wire Claude Code PreCompact + SessionStart hooks directly with uvx:
+uvx compact-ledger init --write --command "uvx compact-ledger"
 ```
+
+### CLI + Claude Code hooks (PyPI)
+
+```bash
+uv tool install compact-ledger   # or: pip install compact-ledger
+cd your-project
+compact-ledger init --write      # merges PreCompact + SessionStart hooks into .claude/settings.json
+compact-ledger doctor            # verifies PATH, Python >=3.11, hooks, plugin & store
+```
+
+Restart Claude Code, run `/compact` once, then `compact-ledger doctor` or `compact-ledger status`
+to confirm a snapshot was written. `init` warns if `compact-ledger` is not on `PATH`, because a
+hook that cannot find its command fails silently.
 
 ### Claude Code plugin (no Python setup)
 
@@ -47,20 +68,13 @@ The plugin bundles the hooks, a `compact-ledger` command for the Bash tool, and 
 teaches the agent when to pin a rule. It runs from the plugin's own source with any Python
 3.11+ already on the machine and installs nothing.
 
-### CLI + hooks (PyPI)
+### Agent Skill ([skills.sh](https://skills.sh))
+
+Install into Claude Code, Codex, Cursor, Antigravity, OpenCode, and other skill-compatible agents:
 
 ```bash
-uv tool install compact-ledger   # or: pip install compact-ledger (zero-install: uvx compact-ledger)
-cd your-project
-compact-ledger init --write      # merges PreCompact + SessionStart hooks into .claude/settings.json
-compact-ledger doctor            # verifies PATH, Python >=3.11, hooks, plugin & store
+npx skills add 1solomonwakhungu/compact-ledger
 ```
-
-Restart Claude Code, run `/compact` once, then `compact-ledger doctor` or `compact-ledger status`
-to confirm a snapshot was written. `init` warns if `compact-ledger` is not on `PATH`, because a
-hook that cannot find its command fails silently.
-
-Try it without installing: `uvx compact-ledger eval`.
 
 Local development:
 
@@ -229,11 +243,33 @@ compact-ledger inject --session-id <session-id>
 
 ---
 
+## Comparison vs Alternatives
+
+Full breakdown: [compact-ledger.harlo.dev/compare](https://compact-ledger.harlo.dev/compare)
+
+| Tool / Approach | Cost & Setup | LLM Overhead | Verbatim Rules & Overrides | Test Trajectories & Edit Thrash | Best Fit |
+| --- | --- | --- | --- | --- | --- |
+| **`compact-ledger`** | `$0` / MIT · `<60s` (`uvx`, `uv tool`, or Claude plugin) · No API key | **Zero LLM calls** · ~274–286 tokens injected on benchmark sessions (strict `--max-chars`) | Verbatim `[MANUAL]` pins, `[OVERRIDE]` chains with `(supersedes: ...)`, per-rule `[DO NOT]` / `[CONSTRAINT]` | Yes — `OSCILLATING` / `STALLED` / `PROGRESSING` / `RESOLVED` across `pytest`, `vitest`, `jest`, `go test` + `[THRASH/REVERT]` | Preventing compaction drift and dead-end debug loops inside live sessions |
+| **`CLAUDE.md` / `AGENTS.md` alone** | `$0` · Static Markdown file in repo | Zero extra LLM calls · Loaded on session start | Great for static repo conventions, but cannot track live mid-session turns or overrides | None — static file cannot observe failing test values or edit reverts | Permanent repo conventions (pair alongside `compact-ledger`) |
+| **Mem0 / Zep / vector memory MCPs** | Hosted plans or self-hosted DB/embeddings + MCP setup + API keys | LLM extraction per write; embedding call per query | Paraphrased semantic facts; similarity retrieval can miss exact bans or revive superseded rules | None built-in | Cross-session long-term RAG and knowledge graphs across weeks or repos |
+| **`claude-mem` / LLM summarizers** | Free/OSS or paid plugin; requires model API / sub-agent calls | Extra LLM inference per hook/compaction; adds latency & non-determinism | Lossy prose summaries — can soften `[DO NOT]` rules or blend old and new instructions | Prose summaries drop exact assertion sequences (`400 -> 200 -> 400`) and revert counts | Narrative digests and cross-session summaries |
+| **Manual `/compact` instructions** | `$0` · Built into Claude Code (`/compact <instructions>`) | Uses existing compaction LLM pass | Easy to miss before auto-compaction fires; still summarized lossily by the model | Only keeps what you manually type into the prompt | One-off guidance when manually triggering `/compact` |
+
+### When NOT to use `compact-ledger`
+
+- **Cross-session long-term RAG or team memory across weeks/repos:** Snapshots are intentionally session-scoped under `.compact-ledger/sessions/<session_id>.json`. Use Mem0, Zep, or a vector memory MCP for long-term semantic retrieval.
+- **Static repository conventions:** Keep permanent coding standards in `CLAUDE.md` / `AGENTS.md` and run `compact-ledger` alongside them for live session overrides and debug state.
+- **Hands-free automatic compaction hooks in Codex CLI:** Automatic `PreCompact` / `SessionStart` hooks are Claude Code native because Codex CLI does not expose a compaction hook yet. Codex rollouts work today via `compact-ledger snapshot`, `inject`, and `pin`.
+- **Implicit preference inference without explicit rules:** Rule extraction is deterministic and heuristic by design — zero LLM guessing. Use `compact-ledger pin` for anything you cannot afford to lose.
+
+---
+
 ## Known limits
 
 - **Automatic compaction hooks are Claude Code native.** Codex CLI has no compaction hook to attach to yet; Codex rollouts are supported via `compact-ledger snapshot` / `inject` / `pin`.
 - **Rule detection is heuristic.** Casual phrasings can be missed and some task lines in a
   long brief are labelled `[CONSTRAINT]`. Manual pins (`compact-ledger pin`) are the reliable path.
+- **Session-scoped by design.** Snapshots protect live work across context compactions rather than acting as a cross-session RAG store.
 
 ---
 
@@ -286,6 +322,16 @@ Reproduce locally:
 uv run python evals/bench.py        # human-readable table
 uv run python evals/bench.py --json # machine-readable JSON
 ```
+
+---
+
+## Related Deterministic Agent Tools ([harlo.dev](https://harlo.dev))
+
+`compact-ledger` is part of a zero-LLM, Python 3.11+ stdlib toolkit for reliable AI coding agents:
+
+- **[compact-ledger](https://compact-ledger.harlo.dev)** ([GitHub](https://github.com/1solomonwakhungu/compact-ledger)) — Deterministic `PreCompact` / `SessionStart` memory injector that preserves verbatim rules, overrides, and failing test trajectories across `/compact`.
+- **[sidefx](https://sidefx.harlo.dev)** ([GitHub](https://github.com/1solomonwakhungu/sidefx)) — Local SQLite write-ahead journal and stdio MCP proxy so external writes (`git push`, `gh`, `curl`, webhooks, deploys) never double-send on timeouts or retries.
+- **[handoff-verify](https://handoff-verify.harlo.dev)** ([GitHub](https://github.com/1solomonwakhungu/handoff-verify)) — Deterministic, zero-LLM claim and scope verifier that checks `path:line` citations, quoted code snippets, and absence claims in agent handoffs against tool-call transcripts.
 
 ---
 

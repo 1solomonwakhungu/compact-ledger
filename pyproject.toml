@@ -26,6 +26,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://compact-ledger.harlo.dev"
+Documentation = "https://compact-ledger.harlo.dev"
 Repository = "https://github.com/1solomonwakhungu/compact-ledger"
 Issues = "https://github.com/1solomonwakhungu/compact-ledger/issues"
 

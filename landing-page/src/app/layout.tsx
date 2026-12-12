@@ -7,11 +7,22 @@ const SITE_URL = SITE_LINKS.homepage;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "compact-ledger — Deterministic Compaction Memory for AI Coding Agents",
+    default:
+      "compact-ledger — Zero-LLM Agent Memory & Claude Code PreCompact Hook",
     template: "%s — compact-ledger",
   },
   description:
-    "Zero-LLM PreCompact & SessionStart memory injector for AI coding agents. Preserves verbatim user constraints, superseding overrides, and failing test trajectories in Python 3.11+ stdlib.",
+    "$0 MIT-licensed zero-LLM agent memory and Claude Code PreCompact / SessionStart hook. Preserve rules across /compact, prevent compaction drift, track superseding overrides, failing test trajectories, and edit thrash detection in Python 3.11+ stdlib.",
+  keywords: [
+    "compact-ledger",
+    "Claude Code PreCompact hook",
+    "preserve rules across /compact",
+    "zero-LLM agent memory",
+    "prevent compaction drift",
+    "edit thrash detection",
+    "SessionStart hook",
+    "Codex CLI",
+  ],
   alternates: {
     canonical: "/",
   },
@@ -19,15 +30,17 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "compact-ledger",
-    title: "compact-ledger — Deterministic Compaction Memory for AI Coding Agents",
+    title:
+      "compact-ledger — Zero-LLM Agent Memory & Claude Code PreCompact Hook",
     description:
-      "Preserve verbatim rules, superseding overrides, and failing test trajectories across Claude Code context compactions. Zero LLM calls, zero runtime dependencies.",
+      "Preserve rules across /compact, track superseding overrides, failing test trajectories, and edit thrash detection. $0 MIT open source, zero LLM calls, local-only Python 3.11+ stdlib.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "compact-ledger — Deterministic Compaction Memory for AI Coding Agents",
+    title:
+      "compact-ledger — Zero-LLM Agent Memory & Claude Code PreCompact Hook",
     description:
-      "Deterministic PreCompact + SessionStart memory injector for AI coding agents. Python 3.11+ stdlib, zero LLM calls, 24/24 evals passing.",
+      "Deterministic PreCompact + SessionStart memory injector for Claude Code & Codex CLI. $0 MIT, zero LLM calls, 24/24 evals passing.",
   },
 };
 
