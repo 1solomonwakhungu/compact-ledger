@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -32,20 +33,29 @@ import {
   HONEST_LIMITS,
   INSTALL_METHODS,
   PRIORITY_TIERS,
+  SIBLING_TOOLS,
   SITE_LINKS,
   type InstallMethodId,
 } from "@/lib/content";
 
 const NAV_LINKS = [
+  { href: "#specs", label: "Specs" },
   { href: "#tiers", label: "Tiers" },
   { href: "#simulator", label: "Simulator" },
+  { href: "#compare", label: "Compare" },
   { href: "#hooks", label: "Hooks" },
   { href: "#benchmarks", label: "Benchmarks" },
   { href: "#cli", label: "CLI" },
   { href: "#faq", label: "FAQ" },
 ] as const;
 
-export function LandingPage() {
+export function LandingPage({
+  specSection,
+  comparisonSection,
+}: {
+  specSection?: React.ReactNode;
+  comparisonSection?: React.ReactNode;
+} = {}) {
   const [theme, setTheme] = React.useState<"light" | "dark">("light");
   const [installMethod, setInstallMethod] =
     React.useState<InstallMethodId>("plugin");
@@ -169,11 +179,11 @@ export function LandingPage() {
               aria-hidden="true"
               className="h-1.5 w-1.5 rounded-full bg-[var(--t-success)]"
             />
-            v0.1.1 · Zero-LLM · Python 3.11+ stdlib
+            v0.1.1 · $0 MIT · Zero-LLM · Python 3.11+ stdlib
           </TonalChip>
 
           <h1 className="t-display text-[38px] sm:text-[54px] lg:text-[62px] max-w-3xl mb-5">
-            Keep verbatim rules alive across context compaction.
+            Preserve rules across /compact with zero-LLM agent memory.
           </h1>
 
           <p className="t-body text-[16px] sm:text-[18.5px] text-[var(--t-ink-muted)] max-w-2xl mb-8">
@@ -185,9 +195,10 @@ export function LandingPage() {
             <code className="font-mono text-[0.9em] text-[var(--t-ink)]">
               SessionStart
             </code>{" "}
-            memory injection for AI coding agents. Preserve manual pins,
-            superseding corrections, and failing test trajectories — with zero
-            LLM calls and zero runtime dependencies.
+            hooks to prevent compaction drift in Claude Code and Codex CLI.
+            Keep verbatim pins, superseding corrections, failing test
+            trajectories, and edit thrash detection local — with zero LLM calls,
+            no cloud, and zero runtime dependencies.
           </p>
 
           {/* Primary & Secondary CTAs */}
@@ -265,6 +276,9 @@ export function LandingPage() {
             </span>
           </div>
         </section>
+
+        {/* Server-Rendered Spec & Pricing Table */}
+        {specSection}
 
         {/* 4-Tier Priority Architecture Bento */}
         <section id="tiers" className="scroll-mt-24 flex flex-col gap-6">
@@ -348,6 +362,9 @@ export function LandingPage() {
 
         {/* Interactive Compaction & Budget Simulator */}
         <CompactionSimulator />
+
+        {/* Honest Comparison Table, When NOT to Use & 60s Setup */}
+        {comparisonSection}
 
         {/* Claude Code Hooks & Codex CLI Integration */}
         <section id="hooks" className="scroll-mt-24 flex flex-col gap-6">
@@ -947,6 +964,12 @@ export function LandingPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link
+              href={SITE_LINKS.compare}
+              className="hover:text-[var(--t-ink)] transition-colors rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-blue)]"
+            >
+              Compare
+            </Link>
             <a
               href={SITE_LINKS.github}
               target="_blank"
@@ -963,6 +986,15 @@ export function LandingPage() {
             >
               PyPI
             </a>
+            {SIBLING_TOOLS.map((tool) => (
+              <a
+                key={tool.name}
+                href={tool.url}
+                className="hover:text-[var(--t-ink)] transition-colors rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-blue)]"
+              >
+                {tool.name}
+              </a>
+            ))}
             <a
               href={SITE_LINKS.harlo}
               className="hover:text-[var(--t-ink)] transition-colors rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-blue)]"
