@@ -139,7 +139,7 @@ export function CompactionSimulator() {
 
   return (
     <section id="simulator" className="scroll-mt-24 flex flex-col gap-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="flex flex-col gap-5">
         <div className="max-w-2xl">
           <TonalChip tone="blue" className="mb-3">
             Interactive Compaction Simulator
@@ -163,7 +163,7 @@ export function CompactionSimulator() {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <TonalSegmentedControl<BudgetCapId>
             ariaLabel="Select character budget cap"
             size="sm"

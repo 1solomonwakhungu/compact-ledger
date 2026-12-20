@@ -74,7 +74,7 @@ export function TonalSegmentedControl<T extends string = string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 max-w-full rounded-[var(--t-radius-sm)] sm:rounded-full bg-[var(--t-surface-muted)] p-1 border border-[var(--t-border-subtle)]",
+        "inline-flex flex-wrap sm:flex-nowrap sm:shrink-0 items-center gap-1 max-w-full sm:overflow-x-auto rounded-[var(--t-radius-sm)] sm:rounded-full bg-[var(--t-surface-muted)] p-1 border border-[var(--t-border-subtle)]",
         className
       )}
     >
@@ -94,8 +94,8 @@ export function TonalSegmentedControl<T extends string = string>({
             onClick={() => select(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              "inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full font-medium cursor-pointer transition-all duration-200 [transition-timing-function:var(--t-ease)]",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-ring,var(--t-blue))]",
+              "inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-[10px] sm:rounded-full font-medium cursor-pointer transition-all duration-200 [transition-timing-function:var(--t-ease)]",
+              "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--t-ring,var(--t-blue))]",
               size === "sm" ? "px-3 py-1 text-[12px]" : "px-3.5 py-1.5 text-[13px]",
               active
                 ? "bg-[var(--t-elevated)] text-[var(--t-ink)] shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
