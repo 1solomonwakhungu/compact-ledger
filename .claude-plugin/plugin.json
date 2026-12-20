@@ -1,14 +1,25 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "compact-ledger",
+  "displayName": "compact-ledger",
   "version": "0.1.1",
+  "icon": "./docs/brand/compact-ledger-icon-512.png",
   "description": "Keeps user rules, corrections and failed test attempts alive across context compaction. Deterministic, local, no LLM calls.",
   "author": {
     "name": "Solomon Wakhungu",
     "url": "https://github.com/1solomonwakhungu"
   },
-  "homepage": "https://github.com/1solomonwakhungu/compact-ledger",
+  "homepage": "https://compact-ledger.harlo.dev",
   "repository": "https://github.com/1solomonwakhungu/compact-ledger",
   "license": "MIT",
-  "keywords": ["compaction", "memory", "hooks", "context", "constraints", "agents", "agent-skills"],
+  "keywords": [
+    "compaction",
+    "memory",
+    "hooks",
+    "context",
+    "constraints",
+    "agents",
+    "agent-skills"
+  ],
   "skills": "./skills/"
 }
