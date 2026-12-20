@@ -228,7 +228,7 @@ export function LandingPage({
             padding="md"
             className="w-full max-w-3xl text-left flex flex-col gap-4"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <TonalSegmentedControl<InstallMethodId>
                 ariaLabel="Choose installation method"
                 size="sm"
