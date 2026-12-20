@@ -1,14 +1,16 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "compact-ledger",
   "description": "compact-ledger: compaction memory for Claude Code that keeps user rules and failed attempts.",
   "owner": {
-    "name": "Solomon Wakhungu"
+    "name": "Solomon Wakhungu",
+    "url": "https://github.com/1solomonwakhungu"
   },
   "plugins": [
     {
       "name": "compact-ledger",
       "source": "./",
-      "description": "Keeps user rules, corrections and failed test attempts alive across context compaction."
+      "description": "Keeps user rules, corrections and failed test attempts alive across context compaction. Deterministic, local, no LLM calls."
     }
   ]
 }

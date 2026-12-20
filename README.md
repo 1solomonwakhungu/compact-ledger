@@ -68,6 +68,18 @@ The plugin bundles the hooks, a `compact-ledger` command for the Bash tool, and 
 teaches the agent when to pin a rule. It runs from the plugin's own source with any Python
 3.11+ already on the machine and installs nothing.
 
+### Codex CLI plugin
+
+```bash
+codex plugin marketplace add 1solomonwakhungu/compact-ledger
+codex plugin add compact-ledger@compact-ledger
+```
+
+Codex reads `plugin.json` and `.agents/plugins/marketplace.json` to install the `compact-ledger`
+skill. Automatic compaction hooks remain Claude Code native, and the Codex plugin does not add
+`bin/` to `PATH`, so run `uvx compact-ledger snapshot`, `inject`, and `pin` (or install the CLI
+with `uv tool install compact-ledger`).
+
 ### Agent Skill ([skills.sh](https://skills.sh))
 
 Install into Claude Code, Codex, Cursor, Antigravity, OpenCode, and other skill-compatible agents:
@@ -232,13 +244,13 @@ because snapshots contain user messages verbatim.
 
 ## Codex CLI & Generic Transcripts
 
-`compact-ledger` parses real Codex CLI rollouts end-to-end — including modern code-mode `exec` tool calls (`tools.exec_command`, `tools.shell_command`, `tools.apply_patch`), `event_msg` `item_completed` (`CommandExecution`, `FileChange`, `UserMessage`) records, legacy `function_call` / `local_shell_call` / `apply_patch` events, and generic JSONL transcripts — extracting user rules, test trajectories (`pytest`, `vitest`, `jest`, `go test`, generic), edit-thrash warnings, and modified files.
+`compact-ledger` ships a Codex CLI plugin manifest (`plugin.json` and `.agents/plugins/marketplace.json`; see [Codex CLI plugin](#codex-cli-plugin) above) and parses real Codex CLI rollouts end-to-end: modern code-mode `exec` tool calls (`tools.exec_command`, `tools.shell_command`, `tools.apply_patch`), `event_msg` `item_completed` (`CommandExecution`, `FileChange`, `UserMessage`) records, legacy `function_call` / `local_shell_call` / `apply_patch` events, and generic JSONL transcripts, extracting user rules, test trajectories (`pytest`, `vitest`, `jest`, `go test`, generic), edit-thrash warnings, and modified files.
 
-Hook integration (`PreCompact` + `SessionStart`) is currently **Claude Code native**; for Codex CLI sessions, use the CLI commands directly:
+Hook integration (`PreCompact` + `SessionStart`) is currently **Claude Code native**; for Codex CLI sessions, use the CLI directly (`uvx compact-ledger` if not installed on `PATH`):
 
 ```bash
-compact-ledger snapshot --transcript ~/.codex/sessions/.../rollout-*.jsonl
-compact-ledger inject --session-id <session-id>
+uvx compact-ledger snapshot --transcript ~/.codex/sessions/.../rollout-*.jsonl
+uvx compact-ledger inject --session-id <session-id>
 ```
 
 ---

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "compact-ledger",
+  "version": "0.1.1",
+  "description": "Keeps user rules, corrections and failed test attempts alive across context compaction. Deterministic, local, no LLM calls.",
+  "author": {
+    "name": "Solomon Wakhungu",
+    "url": "https://github.com/1solomonwakhungu"
+  },
+  "homepage": "https://compact-ledger.harlo.dev",
+  "repository": "https://github.com/1solomonwakhungu/compact-ledger",
+  "license": "MIT",
+  "keywords": [
+    "compaction",
+    "memory",
+    "hooks",
+    "context",
+    "constraints",
+    "agents",
+    "agent-skills"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "compact-ledger",
+        "shortDescription": "Preserve verbatim user rules and failed test trajectories across compaction",
+        "longDescription": "Deterministic, zero-LLM compaction memory for coding agents. Pins verbatim user rules and superseding corrections, tracks failing test trajectories across pytest, vitest, jest and go test, and flags edit thrash locally with no API keys.",
+        "developerName": "Solomon Wakhungu",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://compact-ledger.harlo.dev",
+        "defaultPrompt": [
+          "Pin this rule with compact-ledger so it survives context compaction.",
+          "Snapshot this Codex rollout and inspect active constraints and test trajectories.",
+          "Show the current compact-ledger pins and failing test ledger."
+        ],
+        "brandColor": "#131314",
+        "composerIcon": "./docs/brand/compact-ledger-icon-512.png",
+        "logo": "./docs/brand/compact-ledger-logo-256.png",
+        "logoDark": "./docs/brand/compact-ledger-logo-dark-256.png"
+      }
+    }
+  }
+}

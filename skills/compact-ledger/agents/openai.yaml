@@ -1,0 +1,4 @@
+interface:
+  display_name: "compact-ledger"
+  short_description: "Preserve verbatim user rules and failed test trajectories across compaction"
+  default_prompt: "Use $compact-ledger to pin user rules verbatim and snapshot failing test trajectories before compaction."
